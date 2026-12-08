@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>開放日 - 開幕禮站掃描器</title>
+  <title>開幕典禮掃描器</title>
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
   <style>
     body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; text-align: center; padding: 20px 10px; margin: 0; background: #f4f6f9; }
@@ -16,14 +16,14 @@
 </head>
 <body>
   <div class="card">
-    <h2>開幕禮站掃描器</h2>
+    <h2>開幕典禮掃描器</h2>
     <div class="sub-title">請將鏡頭對準參加者 QR Code</div>
     <div id="reader"></div>
     <div id="status">正在啟動後置鏡頭...</div>
   </div>
 
   <script>
-    const MAKE_WEBHOOK_URL = "https://hook.us2.make.com/vt6hsvg62552m4nkj24y5h891qnog0hu";
+    const MAKE_WEBHOOK_URL = "https://hook.eu2.make.com/你的WebhookID";
     const STATION_NAME = "opening";
 
     let isScanning = true;
