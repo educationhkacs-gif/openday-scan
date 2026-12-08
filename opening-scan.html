@@ -9,16 +9,16 @@
     body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; text-align: center; padding: 15px; margin: 0; background: #f4f6f9; }
     .card { background: white; padding: 15px; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); max-width: 480px; margin: 0 auto; }
     h2 { color: #1e8449; margin-top: 0; }
-    #reader { width: 100%; border-radius: 8px; overflow: hidden; margin-top: 15px; }
+    #reader { width: 100%; border-radius: 8px; overflow: hidden; margin-top: 15px; background: #000; }
     #status { margin-top: 15px; font-weight: bold; color: #555; }
   </style>
 </head>
 <body>
   <div class="card">
-    <h2>🎪 開幕禮站掃描器</h2>
+    <h2>開幕禮站掃描器</h2>
     <p style="color: #666; font-size: 14px;">請對準參加者的 QR Code</p>
     <div id="reader"></div>
-    <div id="status">準備就緒，請允許存取相機...</div>
+    <div id="status">正在啟動後置鏡頭，請按「允許」...</div>
   </div>
 
   <script>
@@ -27,26 +27,29 @@
     const STATION_NAME = "opening";
 
     let isScanning = true;
+    const html5QrCode = new Html5Qrcode("reader");
 
     function onScanSuccess(decodedText) {
       if (!isScanning) return;
-      isScanning = false; 
+      isScanning = false;
 
-      document.getElementById("status").innerText = "⏳ 讀取中，發送至 Make.com...";
-
-      // 自動拼合 station=opening 及掃描出來的 id
+      document.getElementById("status").innerText = "讀取中，發送至 Make.com...";
       const targetUrl = `${MAKE_WEBHOOK_URL}?station=${STATION_NAME}&id=${encodeURIComponent(decodedText)}`;
-      
-      // 跳轉去 Make.com 回傳的 HTML 畫面
-      window.location.href = targetUrl;
+
+      html5QrCode.stop().catch(() => {}).finally(() => {
+        window.location.href = targetUrl;
+      });
     }
 
-    const html5QrcodeScanner = new Html5QrcodeScanner(
-      "reader", 
-      { fps: 10, qrbox: { width: 250, height: 250 }, facingMode: "environment" },
-      /* verbose= */ false
-    );
-    html5QrcodeScanner.render(onScanSuccess);
+    html5QrCode.start(
+      { facingMode: "environment" },
+      { fps: 10, qrbox: { width: 250, height: 250 } },
+      onScanSuccess
+    ).then(() => {
+      document.getElementById("status").innerText = "後置鏡頭已啟動，請對準 QR Code";
+    }).catch((err) => {
+      document.getElementById("status").innerText = "無法啟動鏡頭：" + err;
+    });
   </script>
 </body>
 </html>
