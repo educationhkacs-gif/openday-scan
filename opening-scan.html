@@ -45,15 +45,29 @@
       });
     }
 
-    html5QrCode.start(
-      { facingMode: "environment" },
-      { fps: 10, qrbox: { width: 280, height: 280 } },
-      onScanSuccess
-    ).then(() => {
-      document.getElementById("status").innerText = "✅ 後置鏡頭已啟動，請對準 QR Code";
-    }).catch((err) => {
-      document.getElementById("status").innerHTML = "<span style='color:#c0392b;'>⚠️ 無法啟動鏡頭：請檢查相機權限</span>";
+    function startCamera() {
+      isScanning = true;
+      document.getElementById("status").innerText = "正在啟動後置鏡頭...";
+      html5QrCode.start(
+        { facingMode: "environment" },
+        { fps: 10, qrbox: { width: 280, height: 280 } },
+        onScanSuccess
+      ).then(() => {
+        document.getElementById("status").innerText = "✅ 後置鏡頭已啟動，請對準 QR Code";
+      }).catch(() => {
+        document.getElementById("status").innerHTML = "<span style='color:#c0392b;'>⚠️ 無法啟動鏡頭：請檢查相機權限</span>";
+      });
+    }
+
+    // 首次開頁時啟動鏡頭
+    startCamera();
+
+    // 👇 放喺呢度：由快取／上一頁返返嚟時重啟鏡頭
+    window.addEventListener("pageshow", function (event) {
+      if (event.persisted) {
+        html5QrCode.stop().catch(() => {}).finally(() => {
+          startCamera();
+        });
+      }
     });
   </script>
-</body>
-</html>
